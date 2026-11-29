@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-service
+  template:
+    metadata:
+      labels:
+        app: storage-service
+    spec:
+      containers:
+      - name: storage-service
+        image: lms-storage-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8093
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: prod
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          value: http://admin:admin@discovery-service:8761/eureka/
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:mysql://mysql:3306/storage_service
+        envFrom:
+        - secretRef:
+            name: lms-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-service
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8093
+    targetPort: 8093
+  selector:
+    app: storage-service

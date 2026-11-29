@@ -1,0 +1,1 @@
+ALTER TABLE exams ADD COLUMN due_date_time DATETIME NULL;

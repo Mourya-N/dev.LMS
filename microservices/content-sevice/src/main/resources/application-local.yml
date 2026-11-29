@@ -1,0 +1,45 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: content-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/content_service
+    username: root
+    password: ${MYSQL_ROOT_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:${EUREKA_URL:http://admin:admin@localhost:8761/eureka/}}
+  instance:
+    prefer-ip-address: true
+openai:
+  api-key: ${OPENAI_API_KEY}   # keep it in env var for security
+gemini:
+  api-key: ${GEMINI_API_KEY}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+
+jwt:
+  secret: ${JWT_SECRET}
+
+app:
+  allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG

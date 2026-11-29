@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coding-labs-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coding-labs-service
+  template:
+    metadata:
+      labels:
+        app: coding-labs-service
+    spec:
+      containers:
+      - name: coding-labs-service
+        image: lms-coding-labs-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8085
+        resources:
+          limits:
+            memory: 768Mi
+          requests:
+            memory: 512Mi
+        env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx512m"
+        - name: SPRING_PROFILES_ACTIVE
+          value: prod
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          value: http://admin:admin@discovery-service:8761/eureka/
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:mysql://mysql:3306/coding_labs_db?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+        - name: DB_USERNAME
+          value: root
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: lms-secrets
+              key: MYSQL_ROOT_PASSWORD
+        - name: JUDGE0_URL
+          value: http://judge0-api:2358
+        envFrom:
+        - secretRef:
+            name: lms-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: coding-labs-service
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8085
+    targetPort: 8085
+  selector:
+    app: coding-labs-service

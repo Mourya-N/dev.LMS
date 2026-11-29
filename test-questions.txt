@@ -1,0 +1,24 @@
+Question 1 (MCQ):
+What is the capital of France?
+Options:
+A. London
+B. Berlin
+C. Paris (Correct)
+D. Madrid
+
+Question 2 (Long Answer):
+Explain the difference between SQL and NoSQL databases.
+Key Answer:
+SQL databases are relational and table-based, whereas NoSQL databases are non-relational and document/key-value/graph-based.
+
+Question 3 (Coding):
+Write a Java program to reverse a string.
+Key Answer:
+public String reverse(String s) {
+    return new StringBuilder(s).reverse().toString();
+}
+Test Cases:
+Input: "hello"
+Output: "olleh" (Sample)
+Input: "world"
+Output: "dlrow"

@@ -1,0 +1,1 @@
+ALTER TABLE media_files ADD COLUMN course_id VARCHAR(100) NULL;

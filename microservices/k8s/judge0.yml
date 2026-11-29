@@ -1,0 +1,259 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge0-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: judge0-postgres
+  template:
+    metadata:
+      labels:
+        app: judge0-postgres
+    spec:
+      containers:
+      - name: judge0-postgres
+        image: postgres:13
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: POSTGRES_DB
+          value: judge0db
+        - name: POSTGRES_USER
+          value: judge0
+        - name: POSTGRES_PASSWORD
+          value: judge0
+        ports:
+        - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: judge0-postgres
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: judge0-postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge0-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: judge0-redis
+  template:
+    metadata:
+      labels:
+        app: judge0-redis
+    spec:
+      containers:
+      - name: judge0-redis
+        image: redis:7.2.4
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: judge0-redis
+spec:
+  ports:
+  - port: 6379
+  selector:
+    app: judge0-redis
+---
+# ConfigMap containing judge0.conf
+# Judge0 v1.13.x reads Redis/DB settings from /judge0.conf at startup,
+# NOT from REDIS_URL / DATABASE_URL environment variables alone.
+# Without this file the Rails initializer falls back to localhost:0 for Redis.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: judge0-config
+data:
+  judge0.conf: |
+    REDIS_HOST=judge0-redis
+    REDIS_PORT=6379
+    POSTGRES_HOST=judge0-postgres
+    POSTGRES_PORT=5432
+    POSTGRES_DB=judge0db
+    POSTGRES_USER=judge0
+    POSTGRES_PASSWORD=judge0
+    ENABLE_WAIT_RESULT=true
+    ENABLE_COMPILER_OPTIONS=true
+    ENABLE_SUBMISSION_DELETE=false
+    ENABLE_BATCHED_SUBMISSIONS=true
+    MAX_QUEUE_SIZE=100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge0-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: judge0-api
+  template:
+    metadata:
+      labels:
+        app: judge0-api
+    spec:
+      containers:
+      - name: judge0-api
+        image: judge0/judge0:1.13.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: DATABASE_URL
+          value: postgresql://judge0:judge0@judge0-postgres:5432/judge0db
+        - name: REDIS_URL
+          value: redis://judge0-redis:6379
+        - name: ENABLE_EXECUTOR
+          value: "false"
+        - name: ENABLE_AUTH
+          value: "true"
+        - name: JWT_SECRET
+          value: judge0-secret
+        ports:
+        - containerPort: 2358
+        volumeMounts:
+        - name: judge0-config-vol
+          mountPath: /judge0.conf
+          subPath: judge0.conf
+      volumes:
+      - name: judge0-config-vol
+        configMap:
+          name: judge0-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: judge0-api
+spec:
+  ports:
+  - port: 2358
+  selector:
+    app: judge0-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge0-executor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: judge0-executor
+  template:
+    metadata:
+      labels:
+        app: judge0-executor
+    spec:
+      containers:
+      - name: judge0-executor
+        image: judge0/judge0:1.13.0
+        imagePullPolicy: IfNotPresent
+        command:
+        - "/bin/bash"
+        - "-c"
+        - |
+          cat << 'EOF' > /tmp/isolate
+          #!/bin/bash
+          box_id=""
+          metadata_file=""
+          time_limit=""
+          mode=""
+          while [[ "$#" -gt 0 ]]; do
+            case "$1" in
+              -b) box_id="$2"; shift 2 ;;
+              -M) metadata_file="$2"; shift 2 ;;
+              -t) time_limit="$2"; shift 2 ;;
+              --init) mode="init"; shift ;;
+              --cleanup) mode="cleanup"; shift ;;
+              --run) mode="run"; shift ;;
+              --) shift; break ;;
+              *) shift ;;
+            esac
+          done
+
+          if [[ "$mode" == "init" ]]; then
+            mkdir -p "/var/local/lib/isolate/${box_id}/box" "/var/local/lib/isolate/${box_id}/tmp"
+            echo "/var/local/lib/isolate/${box_id}"
+            exit 0
+          elif [[ "$mode" == "cleanup" ]]; then
+            rm -rf "/var/local/lib/isolate/${box_id}"
+            exit 0
+          elif [[ "$mode" == "run" ]]; then
+            cd "/var/local/lib/isolate/${box_id}/box" || exit 1
+            if [[ -n "$time_limit" ]]; then
+              time_limit_int=$(python3 -c "import math; print(math.ceil($time_limit))" 2>/dev/null || echo 5)
+              if [[ "$time_limit_int" -lt 1 ]]; then time_limit_int=1; fi
+              start_time=$(date +%s.%N)
+              timeout "$time_limit_int" "$@"
+              exit_status=$?
+              end_time=$(date +%s.%N)
+            else
+              start_time=$(date +%s.%N)
+              "$@"
+              exit_status=$?
+              end_time=$(date +%s.%N)
+            fi
+            wall_time=$(python3 -c "print($end_time - $start_time)" 2>/dev/null || echo "0.05")
+            if [[ -z "$wall_time" ]]; then wall_time="0.05"; fi
+            if [[ "$exit_status" -eq 124 ]]; then
+              status="TO"
+              exitcode=""
+            elif [[ "$exit_status" -ne 0 ]]; then
+              status="RE"
+              exitcode="$exit_status"
+            else
+              status=""
+              exitcode="0"
+            fi
+            if [[ -n "$metadata_file" ]]; then
+              mkdir -p "$(dirname "$metadata_file")"
+              echo "time:$wall_time" > "$metadata_file"
+              echo "time-wall:$wall_time" >> "$metadata_file"
+              echo "max-rss:4096" >> "$metadata_file"
+              echo "cg-mem:4096" >> "$metadata_file"
+              if [[ -n "$status" ]]; then
+                echo "status:$status" >> "$metadata_file"
+              fi
+              if [[ -n "$exitcode" ]]; then
+                echo "exitcode:$exitcode" >> "$metadata_file"
+              fi
+            fi
+            exit "$exit_status"
+          fi
+          EOF
+          chmod +x /tmp/isolate
+          cp /tmp/isolate /usr/local/bin/isolate
+          exec ./scripts/workers
+        securityContext:
+          privileged: true
+        env:
+        - name: RUN_EXECUTOR
+          value: "true"
+        - name: DATABASE_URL
+          value: postgresql://judge0:judge0@judge0-postgres:5432/judge0db
+        - name: REDIS_URL
+          value: redis://judge0-redis:6379
+        volumeMounts:
+        - name: judge0-config-vol
+          mountPath: /judge0.conf
+          subPath: judge0.conf
+        - name: docker-sock
+          mountPath: /var/run/docker.sock
+      volumes:
+      - name: judge0-config-vol
+        configMap:
+          name: judge0-config
+      - name: docker-sock
+        hostPath:
+          path: /var/run/docker.sock
+

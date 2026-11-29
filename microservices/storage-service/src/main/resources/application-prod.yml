@@ -1,0 +1,94 @@
+server:
+  port: 8093
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+spring:
+  application:
+    name: storage-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/${app.dbName:storage_service}?useSSL=true&requireSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:${MYSQL_ROOT_PASSWORD:}}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}
+      minimum-idle: ${HIKARI_MIN_IDLE:2}
+      idle-timeout: 30000
+      connection-timeout: 20000
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 20000MB
+      max-request-size: 20000MB
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://admin:admin@discovery-service:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    initial-instance-info-replication-interval-seconds: 15
+    registry-fetch-interval-seconds: 15
+    eureka-service-url-poll-interval-seconds: 30
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 15
+    lease-expiration-duration-in-seconds: 45
+
+cloudflare:
+  account-id: ${CLOUDFLARE_ACCOUNT_ID}
+  api-token: ${CLOUDFLARE_API_TOKEN}
+  images-base-url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/images/v1
+  stream-base-url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream
+
+streaming:
+  provider: ${STREAMING_PROVIDER:cloudflare}
+  webhook-secret: ${STREAMING_WEBHOOK_SECRET:}
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+  upload-folder: ${CLOUDINARY_UPLOAD_FOLDER:lms}
+  live:
+    stream-id: ${CLOUDINARY_LIVE_STREAM_ID:}
+    status: ${CLOUDINARY_LIVE_STATUS:IDLE}
+    rtmp-url: ${CLOUDINARY_LIVE_RTMP_URL:}
+    stream-key: ${CLOUDINARY_LIVE_STREAM_KEY:}
+    hls-url: ${CLOUDINARY_LIVE_HLS_URL:}
+    player-link: ${CLOUDINARY_LIVE_PLAYER_LINK:}
+
+youtube:
+  client-id: ${YOUTUBE_CLIENT_ID:}
+  client-secret: ${YOUTUBE_CLIENT_SECRET:}
+  refresh-token: ${YOUTUBE_REFRESH_TOKEN:}
+  default-privacy-status: ${YOUTUBE_DEFAULT_PRIVACY_STATUS:unlisted}
+
+jwt:
+  secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    root: INFO
+
+app:
+  dbName: storage_service

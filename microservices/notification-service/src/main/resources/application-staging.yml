@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: notification-service
+
+  main:
+    allow-bean-definition-overriding: true
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+vonage:
+  api-key: ${VONAGE_API_KEY}
+  api-secret: ${VONAGE_API_SECRET}
+  from: "Vonage"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint.health.probes.enabled: true
+
+logging:
+  level:
+    org.springframework.web: INFO

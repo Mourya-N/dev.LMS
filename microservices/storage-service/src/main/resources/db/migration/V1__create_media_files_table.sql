@@ -1,0 +1,11 @@
+CREATE TABLE media_files (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    file_name VARCHAR(255) NOT NULL,
+    cloudflare_id VARCHAR(255),
+    url TEXT NOT NULL,
+    upload_url VARCHAR(500),
+    media_type VARCHAR(50) NOT NULL,
+    organization_id VARCHAR(100),
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

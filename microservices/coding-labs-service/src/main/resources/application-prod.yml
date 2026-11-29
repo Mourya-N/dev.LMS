@@ -1,0 +1,60 @@
+server:
+  port: 8085
+  servlet:
+    context-path: /api
+  tomcat:
+    connection-timeout: 30000
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+spring:
+  application:
+    name: coding-labs-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/${DB_NAME:coding_labs_db}?useSSL=true&requireSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:${MYSQL_ROOT_PASSWORD:}}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}
+      minimum-idle: ${HIKARI_MIN_IDLE:2}
+      idle-timeout: 30000
+      connection-timeout: 20000
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    open-in-view: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://admin:admin@discovery-service:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 15
+    lease-expiration-duration-in-seconds: 45
+
+judge0:
+  base-url: ${JUDGE0_URL:http://judge0-server:2358}
+  api-key: ${JUDGE0_API_KEY:}
+  poll-interval-ms: ${JUDGE0_POLL_INTERVAL_MS:800}
+  max-poll-attempts: ${JUDGE0_MAX_POLL_ATTEMPTS:20}
+
+jwt:
+  secret: ${JWT_SECRET}
+
+cors:
+  allowed-origins: ${FRONTEND_URL:https://lms-frontend.ambitiousdesert-24ee0dd7.southindia.azurecontainerapps.io/}
+
+logging:
+  level:
+    com.lms.codinglabs: INFO
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    root: INFO

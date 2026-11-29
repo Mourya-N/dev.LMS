@@ -1,0 +1,303 @@
+spring:
+  application:
+    name: gateway-service
+
+  main:
+    web-application-type: reactive
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+
+  # allow larger code payloads in memory
+  codec:
+    max-in-memory-size: 20MB
+
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000           # 5s connect timeout
+        response-timeout: PT30S          # 30s response timeout (ISO-8601)
+
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      routes:
+        - id: admin-service
+          uri: lb://admin-service
+          predicates:
+            - Path=/api/admins/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                 - /api/auth/login
+                 - /api/admins/internal/admins/authenticate
+
+        - id: admin-org-logo
+          uri: lb://admin-service
+          predicates:
+            - Path=/api/organizations/*/logo
+        - id: admin-orgs
+          uri: lb://admin-service
+          predicates:
+            - Path=/api/organizations/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                 - /api/auth/login
+
+        - id: admin-logs
+          uri: lb://admin-service
+          predicates:
+            - Path=/api/activity-logs/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                  - /api/auth/login
+
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                  - /api/auth/ping
+                  - /api/auth/login
+                  - /api/auth/oauth-login
+
+        - id: content-service
+          uri: lb://content-service
+          predicates:
+            - Path=/api/contents/**, /api/files/**, /api/sections/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                 - /api/auth/login
+
+        - id: course-service
+          uri: lb://course-service
+          predicates:
+            - Path=/api/courses/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                 - /api/auth/login
+                 - /api/courses/published
+                 - /api/courses/all
+
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notification/**, /api/notifications/**, /notifications/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/notification/send-otp
+
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                  - /api/users/request-otp
+                  - /api/users/verify-otp
+                  - /api/users/register
+                  - /api/users/login
+                  - /api/users/oauth-login
+                  - /api/users/refresh-token
+                  - /api/users/logout
+                  - /api/users/reset-password
+                  - /api/users/request-reset-otp
+                  - /api/users/students
+
+        - id: exam-service
+          uri: lb://exam-service
+          predicates:
+            - Path=/api/exams/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+        # Judge0 through gateway (now env-configurable)
+        - id: judge0
+          uri: ${JUDGE0_URL:http://judge0:2358}
+          predicates:
+            - Path=/api/judge0/**
+          filters:
+            - StripPrefix=2
+
+        - id: enrollment-service
+          uri: lb://enrollment-service
+          predicates:
+            - Path=/api/enrollments/**, /api/progress-summary/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payments/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+
+        - id: progress-service
+          uri: lb://progress-service
+          predicates:
+            - Path=/api/progress/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                  - /api/auth/login
+
+        - id: reporting-service
+          uri: lb://reporting-service
+          predicates:
+            - Path=/api/reports/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                  - /api/auth/login
+
+        - id: certificate-service
+          uri: lb://certificate-service
+          predicates:
+            - Path=/api/certificates/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+        - id: storage-service
+          uri: lb://storage-service
+          predicates:
+            - Path=/api/storage/**, /api/sync/**, /api/live/**, /api/live/chat/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+                - /api/storage/test
+                - /api/storage/debug-headers
+
+        - id: resume-builder-service
+          uri: lb://resume-builder-service
+          predicates:
+            - Path=/api/resumes/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                  - /api/auth/login
+
+        - id: suggestion-service
+          uri: lb://suggestion-service
+          predicates:
+            - Path=/api/suggestions/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+        - id: forum-service
+          uri: lb://forum-service
+          predicates:
+            - Path=/api/forum/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+        - id: community-service
+          uri: lb://community-service
+          predicates:
+            - Path=/api/community/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+        - id: assignment-service
+          uri: lb://assignment-service
+          predicates:
+            - Path=/api/assignments/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+        - id: interview-service
+          uri: lb://interview-service
+          predicates:
+            - Path=/api/interview/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+        - id: device-management-service
+          uri: lb://device-management-service
+          predicates:
+            - Path=/api/devices/**
+          filters:
+            - name: JwtAuthentication
+              args:
+                excludedPaths:
+                - /api/auth/login
+
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "${ALLOWED_ORIGINS}"
+            allowedMethods: [GET, POST, PUT, DELETE, OPTIONS, PATCH]
+            allowedHeaders: "*"
+            allowCredentials: true
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    org.springframework.boot.actuate: DEBUG
+    com.netflix.discovery: DEBUG
+

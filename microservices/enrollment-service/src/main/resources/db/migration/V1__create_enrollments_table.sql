@@ -1,0 +1,8 @@
+CREATE TABLE enrollments (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  course_id VARCHAR(50) NOT NULL,
+  Status ENUM('APPROVED','PENDING','DROPPED') NOT NULL,
+  payment_status VARCHAR(20) DEFAULT 'FAILED',
+  enrolled_date DATE
+);

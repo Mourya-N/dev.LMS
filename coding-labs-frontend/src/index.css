@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --font-inter: "Inter", sans-serif;
+  --font-ibm: "IBM Plex Serif", sans-serif;
+  --text-xxs: 10px;
+  --text-xxxs: 9px;
+  --text-11px: 11px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.myshadow {
+  box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.5);
+}

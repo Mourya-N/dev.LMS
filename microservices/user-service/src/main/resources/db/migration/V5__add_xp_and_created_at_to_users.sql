@@ -1,0 +1,3 @@
+-- V4__add_xp_and_created_at_to_users.sql
+ALTER TABLE users ADD COLUMN xp INT NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP;

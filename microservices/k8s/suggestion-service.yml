@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: suggestion-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: suggestion-service
+  template:
+    metadata:
+      labels:
+        app: suggestion-service
+    spec:
+      containers:
+      - name: suggestion-service
+        image: lms-suggestion-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8094
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: prod
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          value: http://admin:admin@discovery-service:8761/eureka/
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:mysql://mysql:3306/suggestion_service
+        envFrom:
+        - secretRef:
+            name: lms-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: suggestion-service
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8094
+    targetPort: 8094
+  selector:
+    app: suggestion-service

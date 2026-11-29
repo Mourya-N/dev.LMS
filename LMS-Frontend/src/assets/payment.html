@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test LMS Payment</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <button id="payBtn">Pay Now</button>
+
+  <script>
+    const options = {
+      key: "rzp_test_RAk5flVmkc6pIF", // replace with your test key ID
+      amount: 100000,
+      currency: "INR",
+      name: "LMS Payment",
+      description: "Test Course Enrollment",
+      order_id: "order_RAkLgQ9O5y1VdK", // from backend 
+        method: {
+    netbanking: true,
+    card: true,
+    upi: true,
+    wallet: true,
+    emi: true
+  },
+      handler: function (response) {
+        console.log("Payment successful:", response);
+
+      
+
+        // call your backend verify API
+        fetch("http://localhost:8080/api/payments/verify", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySignature: response.razorpay_signature
+          })
+        }).then(res => res.text()).then(console.log);
+      },
+      prefill: {
+        name: "Test User",
+        email: "test@example.com"
+      },
+      theme: {
+        color: "#3399cc"
+      },
+      method: {
+        upi: true,
+        card: true
+      }
+    };
+
+    document.getElementById("payBtn").onclick = function () {
+      const rzp = new Razorpay(options);
+      rzp.open();
+    };
+  </script>
+</body>
+</html>

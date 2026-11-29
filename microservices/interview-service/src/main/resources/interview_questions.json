@@ -1,0 +1,69 @@
+{
+  "Java": {
+    "intro": [
+      "Welcome to your mock interview. To start, could you please introduce yourself and explain a basic concept in Java that you feel comfortable with?",
+      "Hello, welcome to the interview. Let's begin with a quick introduction. Can you describe yourself and explain the difference between JDK, JRE, and JVM?",
+      "Welcome to your Java mock interview. Please introduce yourself and explain why Java is considered platform-independent."
+    ],
+    "technical": [
+      "Can you explain the difference between == and the .equals() method in Java?",
+      "What is the difference between an Interface and an Abstract Class, and when would you use each?",
+      "Can you explain Java Memory Management, specifically the difference between Stack and Heap memory?",
+      "What are the OOP principles, and how does Java support polymorphism?",
+      "What is a deadlock in multithreading, and how can you prevent it in Java?",
+      "Can you explain the Java Collection Framework? What is the difference between List, Set, and Map?",
+      "What is the difference between Exception and Error in Java? How do checked exceptions differ from unchecked exceptions?",
+      "What is the purpose of the volatile keyword in Java multithreading?",
+      "How does the Garbage Collector work in Java? Can you name some garbage collection algorithms?",
+      "Can you explain the concept of functional interfaces and lambda expressions introduced in Java 8?",
+      "What is the difference between HashMap, LinkedHashMap, and TreeMap?",
+      "What are stream APIs in Java, and how do intermediate operations differ from terminal operations?",
+      "Can you explain the concept of Dependency Injection in Spring Boot?",
+      "What is the difference between @Component, @Service, and @Repository annotations in Spring Boot?"
+    ]
+  },
+  "React": {
+    "intro": [
+      "Welcome to your mock interview. To start, could you please introduce yourself and explain what React is and why you prefer using it?",
+      "Hello, let's start the interview. Can you introduce yourself and explain the concept of Virtual DOM in React?",
+      "Welcome to the React interview. Please introduce yourself and explain the difference between state and props."
+    ],
+    "technical": [
+      "Can you explain the React component lifecycle? How does it map to hooks like useEffect?",
+      "What are React Hooks, and what are the rules of using them?",
+      "What is the difference between useMemo and useCallback? When would you use each?",
+      "How does React handle state management? Can you compare Context API with Redux?",
+      "What is reconciliation in React, and why are 'keys' important when rendering lists?",
+      "What is the difference between controlled and uncontrolled components in React?",
+      "Can you explain React Router and how lazy loading works in a React application?",
+      "What are Higher-Order Components (HOC) and custom hooks in React?",
+      "How do you optimize a React application that is experiencing performance bottlenecks?",
+      "What is the purpose of useRef and how does it differ from state?",
+      "Can you explain the difference between Server-Side Rendering (SSR) and Client-Side Rendering (CSR) in React frameworks like Next.js?",
+      "How does error handling work in React? What are Error Boundaries?",
+      "What is the difference between useEffect and useLayoutEffect?"
+    ]
+  },
+  "DSA": {
+    "intro": [
+      "Welcome to your mock interview. To start, could you please introduce yourself and explain what Big O notation is and why it's important?",
+      "Hello, welcome to the DSA round. Can you introduce yourself and explain the difference between an Array and a Linked List?",
+      "Welcome! Let's start with an introduction. Can you introduce yourself and explain what recursion is and its pros/cons?"
+    ],
+    "technical": [
+      "Can you explain the difference between Breadth-First Search (BFS) and Depth-First Search (DFS) in trees/graphs?",
+      "How does a Hash Table resolve collisions, and what is its average-case time complexity for operations?",
+      "What is the difference between a Binary Tree and a Binary Search Tree (BST)?",
+      "Can you explain the concept of Dynamic Programming and how it differs from a greedy approach?",
+      "What is the difference between Quick Sort and Merge Sort? Discuss their time and space complexities.",
+      "How do you detect a cycle in a Linked List? What is the space complexity of your approach?",
+      "What is a Stack, and what is a Queue? Can you explain how to implement a queue using stacks?",
+      "What is a Heap (priority queue), and what is the difference between a min-heap and a max-heap?",
+      "Can you explain the concept of the sliding window technique and when it is useful?",
+      "What is Dijkstra's algorithm, and what is its time complexity?",
+      "Can you explain the difference between stable and unstable sorting algorithms?",
+      "What is the two-pointer technique? Give an example of a problem where it can be used?",
+      "What is a Trie data structure, and in what scenarios is it most efficient?"
+    ]
+  }
+}

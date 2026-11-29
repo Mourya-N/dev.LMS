@@ -1,0 +1,27 @@
+Charlie Davis
+Email: charlie.davis@exampe.com
+Phone: +919876546214
+LinkedIn: https://linkedin.com/in/charliedavis
+GitHub: https://github.com/charliedavis
+
+Bio: Passionate software engineer with experience in frontend development, microservices, and React application design.
+
+Skills: React, JavaScript, HTML, CSS, Spring Boot, OpenFeign, Kubernetes, Java, Docker, Git
+
+Education:
+B.Tech in Computer Science, Sri Krishna Institute of Technology, 2022 - 2026, GPA: 9.1 CGPA
+
+Internships:
+Software Engineer Intern, skyllx Technologies, Jan 2026 - May 2026
+Worked on building modern web applications.
+
+Projects:
+Learning Management System
+React, Spring Boot, MySQL
+Built a full featured learning management system with microservices.
+
+Certifications:
+AWS Certified Developer Associate, Amazon Web Services, 2026
+
+Languages:
+English, Hindi

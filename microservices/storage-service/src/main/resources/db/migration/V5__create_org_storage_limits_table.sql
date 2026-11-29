@@ -1,0 +1,7 @@
+ALTER TABLE media_files ADD COLUMN file_size BIGINT NULL;
+
+CREATE TABLE org_storage_limits (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    organization_id VARCHAR(100) NOT NULL UNIQUE,
+    allocated_size BIGINT NOT NULL DEFAULT 10737418240 -- 10 GB
+);

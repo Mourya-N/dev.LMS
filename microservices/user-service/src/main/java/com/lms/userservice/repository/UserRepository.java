@@ -1,0 +1,20 @@
+package com.lms.userservice.repository;
+
+import com.lms.userservice.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByEmail(String email);
+    Optional<User> findByMobile(String mobile);
+    boolean existsByMobile(String mobile);
+    boolean existsByEmail(String email);
+    List<User> findByOrganizationId(String organizationId);
+    Optional<User> findByResetToken(String resetToken);
+    List<User> findAllByOrderByXpDesc();
+    List<User> findAllByOrganizationIdOrderByXpDesc(String organizationId);
+}

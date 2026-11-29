@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: coding-labs-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:coding_labs_db}?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8085}
+  servlet:
+    context-path: /api
+  # Give the blocking Judge0 poll loop up to 30s before the HTTP layer times out.
+  # Default Spring async timeout is 10s which is too short for Judge0 on cold start.
+  tomcat:
+    connection-timeout: 30000
+
+judge0:
+  # Local/k8s self-hosted Judge0 — override with JUDGE0_URL env var for production
+  base-url: ${JUDGE0_URL:http://localhost:2358}
+  # Only needed when using Judge0 RapidAPI cloud (base-url contains 'rapidapi.com')
+  api-key: ${JUDGE0_API_KEY:}
+  poll-interval-ms: ${JUDGE0_POLL_INTERVAL_MS:800}
+  max-poll-attempts: ${JUDGE0_MAX_POLL_ATTEMPTS:20}
+
+jwt:
+  secret: ${JWT_SECRET:dGhpcy1pcy1hLXN1cGVyLXNlY3JldC1rZXktdGhhdC1pcy1hdC1sZWFzdC0zMi1ieXRlcy1sb25n}
+  expiration: 86400000
+
+cors:
+  # Include both LMS-Frontend (5173) and standalone coding-labs-frontend (5174)
+  allowed-origins: http://localhost:5173,http://localhost:5174,http://localhost:3000,${FRONTEND_URL:http://localhost:5173}
+
+logging:
+  level:
+    com.lms.codinglabs: DEBUG
+    org.springframework.security: INFO
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:${EUREKA_URL:http://admin:admin@localhost:8761/eureka/}}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30

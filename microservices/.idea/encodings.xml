@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/admin-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/assignment-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/auth-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/certificate-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/content-sevice/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/course-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/device-management-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/discovery-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/enrollment-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/exam-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/forum-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/gateway-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/hr-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/interview-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/notification-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/payment-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/progress-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/reporting-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/resume-builder-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/scheduler-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/storage-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/suggestion-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/user-service/src/main/java" charset="UTF-8" />
+  </component>
+</project>

@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.mvn
+src
+scripts
+mvnw
+mvnw.cmd
+pom.xml
+README.md
+*.iml
+target/*
+!target/exam-service-0.0.1-SNAPSHOT.jar
